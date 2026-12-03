@@ -309,7 +309,68 @@ footer .slogan{color:var(--yellow);font-weight:700;margin-top:10px}
       </div>
     </div>
   </section>
+<style>
+.mx-sec{padding:48px 20px;max-width:1000px;margin:0 auto;font-family:inherit;color:inherit}
+.mx-sec h2{margin:0 0 8px;font-size:clamp(24px,5vw,34px)}
+.mx-sec h3{margin:0 0 6px;font-size:17px}
+.mx-sec p{margin:.5em 0;opacity:.85;line-height:1.6}
+.mx-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:20px}
+.mx-c{border:1px solid rgba(128,128,128,.3);border-radius:14px;padding:18px}
+.mx-btn{display:inline-block;background:#f5b800;color:#111;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none;border:0;font-size:15px;cursor:pointer}
+.mx-btn.mx-o{background:none;color:inherit;border:1px solid rgba(128,128,128,.5)}
+.mx-note{border-left:4px solid #f5b800;padding:12px 16px;border-radius:8px;font-size:14px;background:rgba(128,128,128,.1)}
+.mx-in{padding:11px;border-radius:10px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;font:inherit;max-width:160px}
+</style>
 
+<section id="passageiros" class="mx-sec">
+  <h2>Orientações para passageiros</h2>
+  <p>Uma corrida segura e tranquila depende dos dois lados. Estas orientações valem para qualquer aplicativo.</p>
+  <div class="mx-g">
+    <div class="mx-c"><h3>🔎 Confira antes de entrar</h3><p>Veja no aplicativo o nome do motorista, o modelo e a placa do carro. Só entre se tudo bater.</p></div>
+    <div class="mx-c"><h3>📍 Embarque em local seguro</h3><p>Aguarde em um ponto permitido, sem bloquear a via, e informe o endereço com clareza.</p></div>
+    <div class="mx-c"><h3>🪢 Cinto em todo o trajeto</h3><p>O cinto vale para todos os bancos, sempre.</p></div>
+    <div class="mx-c"><h3>🚪 Cuidado ao abrir a porta</h3><p>Olhe antes para bicicletas, motos e outros veículos que possam estar passando.</p></div>
+    <div class="mx-c"><h3>🚫 Paradas proibidas</h3><p>Não peça excesso de velocidade, manobras perigosas ou parada em local proibido. O motorista pode sugerir um ponto legal e seguro por perto.</p></div>
+    <div class="mx-c"><h3>🤝 Respeito e segurança</h3><p>Trate o motorista com respeito e use os recursos de segurança do aplicativo se precisar. Em emergência, ligue 190 ou 192.</p></div>
+  </div>
+</section>
+
+<section id="ctb" class="mx-sec">
+  <h2>Código de Trânsito Brasileiro (CTB)</h2>
+  <p>Lei nº 9.503/1997. O texto é extenso e muda com frequência, por isso o oficial e atualizado está sempre no site do Planalto.</p>
+  <p style="margin:14px 0"><a class="mx-btn" href="https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm" target="_blank" rel="noopener">Consultar todos os artigos do CTB</a></p>
+  <div class="mx-c">
+    <h3>Consulte qualquer artigo</h3>
+    <p>Digite o número do artigo e abrimos o texto oficial no ponto certo.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="mxCtbN" class="mx-in" type="number" min="1" placeholder="Ex.: 165">
+      <button class="mx-btn" id="mxCtbG" type="button">Ir para o artigo</button>
+    </div>
+    <p style="font-size:13px;margin-top:10px">Fonte: texto compilado oficial no site do Planalto (Presidência da República). O Marujos do Asfalto não copia nem altera a lei: abrimos o próprio site oficial para você ler sempre a versão atualizada.</p>
+  </div>
+  <h3 style="margin-top:22px">Pontos mais importantes para motoristas de aplicativo</h3>
+  <div class="mx-g">
+    <div class="mx-c"><h3>Art. 165 · Álcool</h3><p>Dirigir sob influência de álcool é infração gravíssima, com multa pesada e suspensão do direito de dirigir. Se beber, não dirija.</p></div>
+    <div class="mx-c"><h3>Art. 167 · Cinto</h3><p>Dirigir sem cinto, ou transportar passageiro sem cinto, é infração grave.</p></div>
+    <div class="mx-c"><h3>Art. 252, VI · Celular</h3><p>Dirigir segurando ou manuseando o celular é infração. Configure o GPS antes de sair ou pare em local seguro.</p></div>
+    <div class="mx-c"><h3>Art. 208 · Sinal vermelho</h3><p>Avançar o sinal vermelho é infração gravíssima.</p></div>
+    <div class="mx-c"><h3>Art. 214 · Pedestres</h3><p>Dar preferência a pedestres na faixa é obrigatório. Deixar de dar é infração gravíssima.</p></div>
+    <div class="mx-c"><h3>Art. 218 · Velocidade</h3><p>Excesso de velocidade tem penalidades que aumentam conforme o quanto o limite é ultrapassado.</p></div>
+    <div class="mx-c"><h3>Art. 259 · Pontos</h3><p>Cada infração soma pontos na CNH conforme a gravidade. Ao atingir o limite, há suspensão (Art. 261).</p></div>
+    <div class="mx-c"><h3>Embarque e parada</h3><p>Parar ou estacionar em local proibido, em fila dupla ou bloqueando faixas, ciclovias e rampas tem previsão no CTB. Veja o capítulo de infrações.</p></div>
+  </div>
+  <p class="mx-note" style="margin-top:16px">Este resumo é educativo e não substitui a lei. Valores de multas, pontuação e prazos mudam: confira sempre no texto oficial e nas normas municipais de Rio Claro. Motoristas de aplicativo também devem observar a Lei 12.587/2012 e a regulamentação local, como a CNH com a informação de atividade remunerada.</p>
+</section>
+
+<script>
+(function(){
+  var n=document.getElementById("mxCtbN"),b=document.getElementById("mxCtbG");
+  if(!n||!b)return;
+  function go(){var v=parseInt(n.value,10),u="https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm";window.open(v>0?u+"#art"+v:u,"_blank","noopener")}
+  b.addEventListener("click",go);
+  n.addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+})();
+</script>
   <footer>
     <div class="wrap">
       <b>MARUJOS DO ASFALTO</b> · Rio Claro – SP<br>
