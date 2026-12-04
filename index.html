@@ -7,6 +7,7 @@
 <meta name="description" content="Comunidade de motoristas de aplicativo de Rio Claro/SP. União, companheirismo e ajuda mútua. Chame um motorista parceiro pelo assistente Link Car — direto pelo site, sem baixar app.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --blue:#1E6FEB; --blue-d:#0F4FC4; --navy:#0B1B33; --navy2:#10233F;
@@ -361,6 +362,33 @@ footer .slogan{color:var(--yellow);font-weight:700;margin-top:10px}
   </div>
   <p class="mx-note" style="margin-top:16px">Este resumo é educativo e não substitui a lei. Valores de multas, pontuação e prazos mudam: confira sempre no texto oficial e nas normas municipais de Rio Claro. Motoristas de aplicativo também devem observar a Lei 12.587/2012 e a regulamentação local, como a CNH com a informação de atividade remunerada.</p>
 </section>
+<script>
+const SUPABASE_URL = 'https://waxvdajqlqshesfzbefo.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_OpliUKpBqzyi-sbFThJGFQ_szEjzn-O';
+
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
+<script>
+async function testarSupabase() {
+  const { data, error } = await sb
+    .from('motoristas_online')
+    .select('id')
+    .limit(1);
+
+  if (error) {
+    console.error('Erro ao conectar:', error.message);
+  } else {
+    console.log('Supabase conectado com sucesso!');
+    console.log('Dados encontrados:', data);
+  }
+}
+
+testarSupabase();
+</script>
 
 <script>
 (function(){
@@ -530,6 +558,53 @@ function store(key,seed){ return {
 };}
 const Drivers = store(K_DRV, seedDrivers);
 const Users   = store(K_USR);
+
+// Supabase: sincroniza cadastro público e disponibilidade dos motoristas.
+const localDriverUpsert = Drivers.upsert.bind(Drivers);
+const localDriverRemove = Drivers.remove.bind(Drivers);
+function driverToRow(d){
+  return {
+    id:String(d.id), name:d.name||'', whatsapp:digits(d.whatsapp), region:d.region||'',
+    vehicle_category:d.vehicle_category||'', vehicle_brand:d.vehicle_brand||'',
+    vehicle_model:d.vehicle_model||'', vehicle_color:d.vehicle_color||'',
+    online:!!d.available
+  };
+}
+function rowToDriver(row, old={}){
+  return {...old, id:String(row.id), name:row.name||'', whatsapp:row.whatsapp||'',
+    region:row.region||'', vehicle_category:row.vehicle_category||'',
+    vehicle_brand:row.vehicle_brand||'', vehicle_model:row.vehicle_model||'',
+    vehicle_color:row.vehicle_color||'', available:row.online===true,
+    lat:row.lat??old.lat, lng:row.lng??old.lng, geoAt:row.geoAt??old.geoAt};
+}
+Drivers.upsert=function(d){
+  const saved=localDriverUpsert(d);
+  sb.from('motoristas_online').upsert(driverToRow(saved),{onConflict:'id'})
+    .then(({error})=>{ if(error) console.error('Falha ao sincronizar motorista:',error.message); });
+  return saved;
+};
+Drivers.remove=function(id){
+  localDriverRemove(id);
+  sb.from('motoristas_online').delete().eq('id',String(id))
+    .then(({error})=>{ if(error) console.error('Falha ao excluir motorista no Supabase:',error.message); });
+};
+async function carregarMotoristasSupabase(){
+  const {data,error}=await sb.from('motoristas_online').select('*');
+  if(error){ console.error('Não foi possível carregar motoristas do Supabase:',error.message); return; }
+  const local=Drivers.all();
+  if(data && data.length){
+    const merged=data.map(row=>rowToDriver(row,local.find(d=>String(d.id)===String(row.id))||{}));
+    Drivers.save(merged);
+  } else {
+    // Migra apenas cadastros locais reais; não publica os exemplos demonstrativos.
+    const real=local.filter(d=>!/^drv-00[1-5]$/.test(String(d.id)));
+    for(const d of real){
+      const {error:upErr}=await sb.from('motoristas_online').upsert(driverToRow(d),{onConflict:'id'});
+      if(upErr) console.error('Falha ao migrar motorista:',upErr.message);
+    }
+    Drivers.save(real);
+  }
+}
 const Rides   = store(K_RIDE);
 
 /* ---------- helpers ---------- */
@@ -1132,7 +1207,8 @@ window.closeQR=()=>$('#qr-modal').classList.add('hidden');
 /* ================================================================
    ROUTER
    ================================================================ */
-(function route(){
+(async function route(){
+  await carregarMotoristasSupabase();
   const p=new URLSearchParams(location.search);
   renderHeroStats();
   if(p.get('d')){ show('view-driver-public'); renderPublicDriver(p.get('d')); return; }
