@@ -577,10 +577,20 @@ function rowToDriver(row, old={}){
     vehicle_color:row.vehicle_color||'', available:row.online===true,
     lat:row.lat??old.lat, lng:row.lng??old.lng, geoAt:row.geoAt??old.geoAt};
 }
+async function syncDriverToSupabase(d){
+  const {data,error}=await sb.from('motoristas_online')
+    .upsert(driverToRow(d),{onConflict:'id'})
+    .select('id')
+    .single();
+  if(error) throw error;
+  return data;
+}
 Drivers.upsert=function(d){
   const saved=localDriverUpsert(d);
-  sb.from('motoristas_online').upsert(driverToRow(saved),{onConflict:'id'})
-    .then(({error})=>{ if(error) console.error('Falha ao sincronizar motorista:',error.message); });
+  syncDriverToSupabase(saved).catch(error=>{
+    console.error('Falha ao sincronizar motorista:',error.message);
+    window.__mdaLastSyncError=error.message;
+  });
   return saved;
 };
 Drivers.remove=function(id){
@@ -748,7 +758,7 @@ window.doRegisterUser=function(){
   const u=Users.upsert({name,whatsapp:wa,email,pass:hash(p1)});
   Sess.set('user',u.id); toast('Cadastro criado! Bem-vindo(a), '+name.split(' ')[0]+' 👋'); enterUser();
 };
-window.doRegisterDriver=function(){
+window.doRegisterDriver=async function(){
   const v=id=>$(id).value.trim();
   const name=v('#r-name'), wa=digits($('#r-wa').value), region=v('#r-region'),
         cat=v('#r-cat'), brand=v('#r-brand'), model=v('#r-model'), color=v('#r-color'),
@@ -756,10 +766,16 @@ window.doRegisterDriver=function(){
   if(!name||wa.length<10||!region||!cat||!brand||!model||!color) return toast('Preencha todos os campos obrigatórios (*).');
   if(p1.length<4||p1!==p2) return toast('Senhas não conferem (mín. 4 caracteres).');
   if(Drivers.all().some(x=>digits(x.whatsapp)===wa)) return toast('Este WhatsApp já está cadastrado.');
-  const d=Drivers.upsert({name,whatsapp:wa,pass:hash(p1),region,vehicle_category:cat,vehicle_brand:brand,vehicle_model:model,vehicle_color:color,plate,photo:'',description:'',available:false});
-  Sess.set('driver',d.id);
-  toast('Cadastro recebido! Aguarde a ativação pela coordenação. ⚓');
-  enterDriver();
+  const d=localDriverUpsert({name,whatsapp:wa,pass:hash(p1),region,vehicle_category:cat,vehicle_brand:brand,vehicle_model:model,vehicle_color:color,plate,photo:'',description:'',available:false});
+  try{
+    await syncDriverToSupabase(d);
+    Sess.set('driver',d.id);
+    toast('Cadastro salvo na nuvem! Aguarde a ativação pela coordenação. ⚓');
+    enterDriver();
+  }catch(error){
+    console.error('Erro ao salvar cadastro no Supabase:',error);
+    toast('Não foi possível salvar na nuvem: '+(error.message||'verifique a conexão e as permissões'));
+  }
 };
 window.adminLogin=function(){
   if($('#a-pass').value===ADMIN_PASS){ Sess.set('admin','1'); show('view-admin'); admSec='dash'; renderAdmin(); }
